@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AREAS } from "@/lib/data";
+import { AREAS, LISTINGS } from "@/lib/data";
 
 const TABS = [
   { id: "sale", label: "Buy" },
@@ -160,7 +160,7 @@ export default function SearchHero() {
             </button>
           </div>
           <p className="mt-3 text-sm text-muted">
-            248 homes in Greater Accra · 36 in Western · 52 in Ashanti
+            {LISTINGS.length} homes listed in this demo · all in Greater Accra
           </p>
         </form>
       </div>

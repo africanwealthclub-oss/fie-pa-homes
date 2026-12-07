@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { loadBookings, type Booking } from "@/lib/bookings";
 import { LISTINGS, pexels } from "@/lib/data";
+import { clearSession, loadSession, saveSession } from "@/lib/session";
 import { loadAlerts, loadSaved, toggleSaved, type PropertyAlert } from "@/lib/saved";
 import { LogoMark } from "@/components/Logo";
 
@@ -21,11 +22,20 @@ export default function CustomerClient() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    // Session survives reloads/navigation (F1): restore it before deciding
+    // whether to show the sign-in form.
+    const s = loadSession("customer");
+    if (s) setAuthed(true);
     setBookings(loadBookings());
     setSaved(loadSaved());
     setAlerts(loadAlerts());
     setLoaded(true);
   }, []);
+
+  const signIn = () => {
+    saveSession(DEMO_EMAIL, "customer");
+    setAuthed(true);
+  };
 
   const savedListings = LISTINGS.filter((l) => saved.includes(l.id));
 
@@ -43,7 +53,7 @@ export default function CustomerClient() {
           onSubmit={(e) => {
             e.preventDefault();
             if (email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASS) {
-              setAuthed(true);
+              signIn();
             } else {
               setError("Email or password incorrect.");
             }
@@ -102,7 +112,7 @@ export default function CustomerClient() {
             onClick={() => {
               setEmail(DEMO_EMAIL);
               setPassword(DEMO_PASS);
-              setAuthed(true);
+              signIn();
             }}
             className="mt-3 w-full rounded-full border border-border py-3 text-[15px] font-semibold hover:bg-cream"
           >
@@ -126,7 +136,10 @@ export default function CustomerClient() {
           </p>
         </div>
         <button
-          onClick={() => setAuthed(false)}
+          onClick={() => {
+            clearSession("customer");
+            setAuthed(false);
+          }}
           className="text-sm font-semibold text-brand hover:underline"
         >
           Sign out

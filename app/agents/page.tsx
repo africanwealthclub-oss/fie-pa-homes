@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Reveal from "@\/components/Reveal";
-import { AGENTS, pexels } from "@\/lib/data";
+import { AGENTS, agentListings, pexels } from "@/lib/data";
 
 export const metadata = {
   title: "Our agents — Fie Pa Homes (SAMPLE DEMO)",
@@ -30,7 +30,7 @@ export default function AgentsPage() {
                 <h2 className="text-lg font-bold">{a.name}</h2>
                 <p className="text-sm text-muted">{a.role}</p>
                 <p className="mt-2 text-sm">
-                  <span className="font-semibold text-brand">{a.listings} listings</span>
+                  <span className="font-semibold text-brand">{agentListings(a.id)} listings</span>
                   <span className="text-muted"> · {a.areas.join(", ")}</span>
                 </p>
                 <a

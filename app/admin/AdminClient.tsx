@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { loadBookings, seedBookings, type Booking } from "@/lib/bookings";
+import { loadBookings, saveBookings, seedBookings, updateBookingStatus, type Booking } from "@/lib/bookings";
+import { clearSession, loadSession, saveSession } from "@/lib/session";
 import { LISTINGS, agentById } from "@/lib/data";
 import { LogoMark } from "@/components/Logo";
 
@@ -20,9 +21,19 @@ export default function AdminClient() {
   const [activeNav, setActiveNav] = useState("Dashboard");
 
   useEffect(() => {
+    // Session survives reloads/navigation (F1).
+    const s = loadSession("admin");
+    if (s) setAuthed(true);
+    // Single source of truth (F2): seed bookings are persisted to localStorage
+    // the first time, so /customer reads exactly what /admin shows.
     const stored = loadBookings();
-    setBookings(stored.length > 0 ? stored : seedBookings());
+    setBookings(stored.length > 0 ? stored : saveBookings(seedBookings()));
   }, []);
+
+  const signIn = () => {
+    saveSession(DEMO_EMAIL, "admin");
+    setAuthed(true);
+  };
 
   const today = new Date().toLocaleDateString("en-GB", {
     weekday: "long",
@@ -46,8 +57,10 @@ export default function AdminClient() {
   const pendingCount = bookings.filter((b) => b.status === "Pending").length;
   const maxStatus = Math.max(confirmedCount, pendingCount, 1);
 
+  // Confirm writes through to the shared localStorage store (F2) so the
+  // customer page reads the same status after a reload.
   const confirm = (ref: string) =>
-    setBookings((bs) => bs.map((b) => (b.ref === ref ? { ...b, status: "Confirmed" } : b)));
+    setBookings(updateBookingStatus(ref, "Confirmed"));
 
   if (!authed) {
     return (
@@ -62,7 +75,7 @@ export default function AdminClient() {
           onSubmit={(e) => {
             e.preventDefault();
             if (email.trim().toLowerCase() === DEMO_EMAIL && password === DEMO_PASS) {
-              setAuthed(true);
+              signIn();
             } else {
               setError("Email or password incorrect.");
             }
@@ -121,7 +134,7 @@ export default function AdminClient() {
             onClick={() => {
               setEmail(DEMO_EMAIL);
               setPassword(DEMO_PASS);
-              setAuthed(true);
+              signIn();
             }}
             className="mt-3 w-full rounded-full border border-border py-3 text-[15px] font-semibold hover:bg-cream"
           >
@@ -165,7 +178,10 @@ export default function AdminClient() {
           SAMPLE DEMO — data is stored in this browser only.
         </p>
         <button
-          onClick={() => setAuthed(false)}
+          onClick={() => {
+            clearSession("admin");
+            setAuthed(false);
+          }}
           className="mt-4 text-sm font-semibold text-gold-soft hover:underline"
         >
           Sign out

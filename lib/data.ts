@@ -10,7 +10,6 @@ export interface Agent {
   role: string;
   phone: string;
   email: string;
-  listings: number;
   photo: string; // pexels id
   areas: string[];
 }
@@ -32,6 +31,8 @@ export interface Listing {
   photo: string; // pexels id
   gallery: string[]; // pexels ids
   agentId: string;
+  lat: number; // approx. coordinates for the real OpenStreetMap embed
+  lng: number;
   description: string;
   amenities: string[];
   listedDaysAgo: number;
@@ -47,7 +48,6 @@ export const AGENTS: Agent[] = [
     role: "Senior Sales Consultant",
     phone: "+233 24 000 0001",
     email: "ama@fie-pa-homes.com",
-    listings: 42,
     photo: "774909",
     areas: ["East Legon", "Adjiringanor"],
   },
@@ -57,7 +57,6 @@ export const AGENTS: Agent[] = [
     role: "Head of Lettings",
     phone: "+233 24 000 0002",
     email: "kwame@fie-pa-homes.com",
-    listings: 38,
     photo: "3785079",
     areas: ["Airport Residential", "Spintex"],
   },
@@ -67,7 +66,6 @@ export const AGENTS: Agent[] = [
     role: "Short Stay Specialist",
     phone: "+233 24 000 0003",
     email: "efua@fie-pa-homes.com",
-    listings: 21,
     photo: "1130626",
     areas: ["Osu", "Tse Addo"],
   },
@@ -77,7 +75,6 @@ export const AGENTS: Agent[] = [
     role: "Land & Investment",
     phone: "+233 24 000 0004",
     email: "yaw@fie-pa-homes.com",
-    listings: 27,
     photo: "1043471",
     areas: ["Dzorwulu", "East Legon Hills"],
   },
@@ -86,21 +83,9 @@ export const AGENTS: Agent[] = [
 export const agentById = (id: string) =>
   AGENTS.find((a) => a.id === id) ?? AGENTS[0];
 
-export const AREAS = [
-  { name: "East Legon", count: 64 },
-  { name: "Airport Residential", count: 48 },
-  { name: "Osu", count: 41 },
-  { name: "Dzorwulu", count: 33 },
-  { name: "Spintex", count: 29 },
-  { name: "Adjiringanor", count: 24 },
-  { name: "Tse Addo", count: 9 },
-];
-
-export const REGIONS = [
-  { name: "Greater Accra", count: 248 },
-  { name: "Western", count: 36 },
-  { name: "Ashanti", count: 52 },
-];
+/** Honest per-agent count, computed from the actual listings — never hard-coded. */
+export const agentListings = (agentId: string) =>
+  LISTINGS.filter((l) => l.agentId === agentId).length;
 
 export const LISTINGS: Listing[] = [
   {
@@ -120,6 +105,8 @@ export const LISTINGS: Listing[] = [
     photo: "323780",
     gallery: ["323780", "1571460", "271624", "1643384"],
     agentId: "ama",
+    lat: 5.6357,
+    lng: -0.1689,
     description:
       "A light-filled family home on a quiet East Legon street, set behind a walled compound with a pool, mature garden and a separate boys' quarters. Open-plan living and dining, a fitted kitchen, and four en-suite bedrooms upstairs. Borehole water, 24-hour security and a standby generator.",
     amenities: [
@@ -151,6 +138,8 @@ export const LISTINGS: Listing[] = [
     photo: "323775",
     gallery: ["323775", "1571460", "1454806", "1643384"],
     agentId: "kwame",
+    lat: 5.6037,
+    lng: -0.1734,
     description:
       "Bright third-floor apartment two minutes from the airport, with a fitted kitchen, en-suite master bedroom and a balcony over the city. Serviced block with 24-hour security, a gym and a standby generator. Ideal for professionals and small families.",
     amenities: [
@@ -180,6 +169,8 @@ export const LISTINGS: Listing[] = [
     photo: "259600",
     gallery: ["259600", "1571460", "271624", "1454806"],
     agentId: "ama",
+    lat: 5.652,
+    lng: -0.144,
     description:
       "A solid five-bedroom house in a quiet gated enclave off the Adjiringanor road. Large living room with double-height ceiling, family room upstairs, five en-suite bedrooms and a staff quarters. Walled compound with parking for three cars.",
     amenities: [
@@ -208,6 +199,8 @@ export const LISTINGS: Listing[] = [
     photo: "1396132",
     gallery: ["1396132", "1571460", "1643384"],
     agentId: "efua",
+    lat: 5.5557,
+    lng: -0.1867,
     description:
       "A tidy two-bedroom apartment a short walk from Oxford Street's restaurants and shops. Open-plan kitchen and living area, two en-suite bedrooms and a small balcony. Water and security included in the service charge.",
     amenities: ["Fitted kitchen", "Air conditioning", "24-hr security", "Balcony", "Water included"],
@@ -229,6 +222,8 @@ export const LISTINGS: Listing[] = [
     photo: "164558",
     gallery: ["164558", "1571460", "271624"],
     agentId: "kwame",
+    lat: 5.636,
+    lng: -0.099,
     description:
       "A well-built three-bedroom townhouse in a small gated community off Spintex Road. Ground floor living and kitchen with a guest washroom; three bedrooms upstairs, master en-suite. Good road access to Tema Motorway and Accra Mall.",
     amenities: ["Walled compound", "Borehole water", "Air conditioning", "24-hr security"],
@@ -250,6 +245,8 @@ export const LISTINGS: Listing[] = [
     photo: "210617",
     gallery: ["210617", "1571460", "1454806"],
     agentId: "yaw",
+    lat: 5.614,
+    lng: -0.196,
     description:
       "A comfortable four-bedroom house on a leafy Dzorwulu street, with a large garden, fitted kitchen and a separate study. All bedrooms en-suite. Close to the Dzorwulu junction and the Achimota forest road.",
     amenities: ["Garden", "Fitted kitchen", "Air conditioning", "Borehole water", "24-hr security"],
@@ -271,6 +268,8 @@ export const LISTINGS: Listing[] = [
     photo: "1396122",
     gallery: ["1396122", "271624", "1643384"],
     agentId: "efua",
+    lat: 5.576,
+    lng: -0.143,
     description:
       "A clean, fully furnished two-bedroom apartment for short stays, with fast Wi-Fi, DStv, a fitted kitchen and daily cleaning on request. Five minutes to Labadi Beach and ten to the airport.",
     amenities: ["Wi-Fi", "DStv", "Fitted kitchen", "Air conditioning", "Daily cleaning on request"],
@@ -292,6 +291,8 @@ export const LISTINGS: Listing[] = [
     photo: "259280",
     gallery: ["259280", "440731"],
     agentId: "yaw",
+    lat: 5.642,
+    lng: -0.155,
     description:
       "A flat, well-drained residential plot in East Legon Hills with tarred road access, water and electricity at the boundary. Title documents available for your lawyer to verify before any payment.",
     amenities: ["Tarred road access", "Water at boundary", "Electricity at boundary", "Title documents available"],
@@ -313,6 +314,8 @@ export const LISTINGS: Listing[] = [
     photo: "186077",
     gallery: ["186077", "1571460", "271624"],
     agentId: "ama",
+    lat: 5.63,
+    lng: -0.175,
     description:
       "A neat three-bedroom house on Lagos Avenue with a large living room, fitted kitchen and a walled compound. All bedrooms en-suite. A solid buy for a family or for rental income.",
     amenities: ["Walled compound", "Fitted kitchen", "Borehole water", "Air conditioning"],
@@ -334,6 +337,8 @@ export const LISTINGS: Listing[] = [
     photo: "2102587",
     gallery: ["2102587", "1454806", "1643384"],
     agentId: "efua",
+    lat: 5.557,
+    lng: -0.183,
     description:
       "A cosy one-bedroom cottage for short stays, fully furnished with Wi-Fi, air conditioning and a small kitchen. Quiet side street, two minutes' walk to Oxford Street.",
     amenities: ["Wi-Fi", "Air conditioning", "Fitted kitchen", "Daily cleaning on request"],
@@ -355,6 +360,8 @@ export const LISTINGS: Listing[] = [
     photo: "440731",
     gallery: ["440731", "259280"],
     agentId: "yaw",
+    lat: 5.648,
+    lng: -0.15,
     description:
       "A level residential plot in Adjiringanor with road access and documents ready for verification. Suitable for a family home or a small apartment block, subject to planning.",
     amenities: ["Road access", "Title documents available", "Level ground"],
@@ -376,6 +383,8 @@ export const LISTINGS: Listing[] = [
     photo: "323773",
     gallery: ["323773", "1571460", "271624"],
     agentId: "kwame",
+    lat: 5.606,
+    lng: -0.178,
     description:
       "An executive four-bedroom house in Airport Residential with a pool, fitted kitchen and a large living area. Quiet street, 24-hour security, close to the airport and the diplomatic quarter.",
     amenities: ["Swimming pool", "Fitted kitchen", "Air conditioning", "24-hr security", "Borehole water"],
@@ -384,6 +393,25 @@ export const LISTINGS: Listing[] = [
 ];
 
 export const listingById = (id: string) => LISTINGS.find((l) => l.id === id);
+
+/** Area pills with honest counts, computed from the actual listings. */
+const AREA_ORDER = [
+  "East Legon",
+  "Airport Residential",
+  "Osu",
+  "Dzorwulu",
+  "Spintex",
+  "Adjiringanor",
+  "Tse Addo",
+];
+
+export const AREAS = AREA_ORDER.map((name) => ({
+  name,
+  count: LISTINGS.filter((l) => l.area === name).length,
+})).filter((a) => a.count > 0);
+
+/** Every listing in this demo is in Accra (Greater Accra) — no other regions. */
+export const REGIONS = [{ name: "Greater Accra", count: LISTINGS.length }];
 
 export const formatGHS = (n: number) =>
   "GH₵ " + n.toLocaleString("en-GH", { maximumFractionDigits: 0 });

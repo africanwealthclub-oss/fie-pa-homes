@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import ListingCard from "@/components/ListingCard";
 import Reveal from "@/components/Reveal";
 import { AREAS, LISTINGS, type Listing } from "@/lib/data";
+import { bboxCovering, osmEmbedUrl, projectToPercent } from "@/lib/map";
 
 type Sort = "newest" | "price-asc" | "price-desc";
 
@@ -50,6 +51,16 @@ export default function ListingsClient() {
     setMax("");
     router.replace("/listings");
   };
+
+  // Real OpenStreetMap embed (F3) — bbox covering the filtered results, with
+  // each listing pinned at its true coordinates.
+  const mapBbox = useMemo(
+    () =>
+      results.length > 0
+        ? bboxCovering(results.map((l) => ({ lat: l.lat, lng: l.lng })))
+        : null,
+    [results]
+  );
 
   return (
     <div>
@@ -227,32 +238,30 @@ export default function ListingsClient() {
             </div>
           </div>
 
-          {mapView && (
-            <div className="relative mt-4 h-72 overflow-hidden rounded-2xl bg-cream">
-              <p className="absolute left-4 top-3 z-10 rounded-full bg-white px-3 py-1.5 text-xs font-semibold shadow">
-                Illustrated map — East Legon &amp; surrounds, Accra
+          {mapView && mapBbox && (
+            <div className="relative mt-4 h-72 overflow-hidden rounded-2xl border border-border bg-cream">
+              <iframe
+                title="Map of matching properties in Accra"
+                src={osmEmbedUrl(mapBbox, { lat: results[0].lat, lng: results[0].lng })}
+                className="absolute inset-0 h-full w-full border-0"
+                loading="lazy"
+              />
+              {results.slice(0, 8).map((l) => {
+                const pos = projectToPercent(l.lat, l.lng, mapBbox);
+                return (
+                  <a
+                    key={l.id}
+                    href={`/listings/${l.id}`}
+                    className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-white shadow-lg hover:bg-brand-dark"
+                    style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+                  >
+                    {l.area}
+                  </a>
+                );
+              })}
+              <p className="absolute bottom-2 right-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] shadow">
+                © <a href="https://www.openstreetmap.org/copyright" className="underline">OpenStreetMap</a> contributors
               </p>
-              {/* Stylised street grid */}
-              <div className="absolute inset-0 opacity-60" aria-hidden="true">
-                <div className="absolute left-0 right-0 top-1/3 h-3 bg-white" />
-                <div className="absolute left-0 right-0 top-2/3 h-2 bg-white" />
-                <div className="absolute bottom-0 left-1/4 top-0 w-3 bg-white" />
-                <div className="absolute bottom-0 left-3/5 top-0 w-2 bg-white" />
-                <div className="absolute bottom-0 left-4/5 top-0 w-3 bg-white" />
-              </div>
-              {results.slice(0, 8).map((l, i) => (
-                <a
-                  key={l.id}
-                  href={`/listings/${l.id}`}
-                  className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-white shadow-lg hover:bg-brand-dark"
-                  style={{
-                    left: `${12 + ((i * 23) % 76)}%`,
-                    top: `${18 + ((i * 31) % 64)}%`,
-                  }}
-                >
-                  {l.area}
-                </a>
-              ))}
             </div>
           )}
 

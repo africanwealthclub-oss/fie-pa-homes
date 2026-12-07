@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "./Logo";
+import { clearSession, loadSession } from "@/lib/session";
 
 const NAV = [
   { href: "/listings?status=sale", label: "Buy" },
@@ -15,6 +17,32 @@ const NAV = [
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [signedInCustomer, setSignedInCustomer] = useState(false);
+  const [signedInAdmin, setSignedInAdmin] = useState(false);
+
+  // Re-read the sessions on every navigation and whenever they change, so a
+  // signed-in user never sees "Log in / Sign up" while signed in (F1).
+  useEffect(() => {
+    const read = () => {
+      setSignedInCustomer(!!loadSession("customer"));
+      setSignedInAdmin(!!loadSession("admin"));
+    };
+    read();
+    window.addEventListener("storage", read);
+    window.addEventListener("fiepa-session", read);
+    return () => {
+      window.removeEventListener("storage", read);
+      window.removeEventListener("fiepa-session", read);
+    };
+  }, [pathname]);
+
+  const signOut = () => {
+    clearSession();
+    setSignedInCustomer(false);
+    setSignedInAdmin(false);
+    router.push("/");
+  };
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
       {/* Slim top bar */}
@@ -50,15 +78,38 @@ export default function SiteHeader() {
           >
             List Property
           </Link>
-          <Link href="/customer" className="text-[15px] font-semibold text-brand hover:underline">
-            Log in
-          </Link>
-          <Link
-            href="/customer"
-            className="hidden text-[15px] font-semibold text-brand hover:underline sm:block"
-          >
-            Sign up
-          </Link>
+          {signedInCustomer || signedInAdmin ? (
+            <>
+              {signedInCustomer && (
+                <Link href="/customer" className="text-[15px] font-semibold text-brand hover:underline">
+                  My homes
+                </Link>
+              )}
+              {signedInAdmin && (
+                <Link href="/admin" className="text-[15px] font-semibold text-brand hover:underline">
+                  Admin
+                </Link>
+              )}
+              <button
+                onClick={signOut}
+                className="text-[15px] font-semibold text-brand hover:underline"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/customer" className="text-[15px] font-semibold text-brand hover:underline">
+                Log in
+              </Link>
+              <Link
+                href="/customer"
+                className="hidden text-[15px] font-semibold text-brand hover:underline sm:block"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
       </div>
       {/* Mobile nav */}

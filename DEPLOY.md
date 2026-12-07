@@ -36,6 +36,7 @@ workspace and is shared as a workspace link).
 
 - Bookings live in the visitor's browser localStorage only — they do not sync
   across devices and are not real bookings.
-- The illustrated "map" on `/listings` and on property pages is a stylised
-  panel, not a live map.
+- Maps are live OpenStreetMap embeds (no API key): the listings map view and the
+  property detail Location section both render real OSM tiles centred on the
+  property's coordinates.
 - The admin/customer logins are demo gates, not real auth (see README).

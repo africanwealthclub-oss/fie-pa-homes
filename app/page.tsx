@@ -3,14 +3,15 @@ import SearchHero from "@/components/SearchHero";
 import AlertForm from "@/components/AlertForm";
 import FeaturedTabs from "@/components/FeaturedTabs";
 import Reveal from "@/components/Reveal";
-import { AGENTS, AREAS, GUIDE_ARTICLES, LISTINGS, REGIONS, pexels } from "@/lib/data";
+import { AGENTS, AREAS, GUIDE_ARTICLES, LISTINGS, REGIONS, agentListings, pexels } from "@/lib/data";
 
+/* Category cards — counts computed from the actual 12-home demo data. */
 const CATEGORIES = [
-  { name: "Houses", count: 96, href: "/listings?type=House", photo: "323780" },
-  { name: "Apartments", count: 74, href: "/listings?type=Apartment", photo: "323775" },
-  { name: "Land", count: 41, href: "/listings?type=Land", photo: "259280" },
-  { name: "Commercial", count: 22, href: "/listings?type=Commercial", photo: "164558" },
-  { name: "Short stay", count: 15, href: "/listings?status=shortstay", photo: "1396122" },
+  { name: "Houses", count: LISTINGS.filter((l) => l.type === "House").length, href: "/listings?type=House", photo: "323780" },
+  { name: "Apartments", count: LISTINGS.filter((l) => l.type === "Apartment").length, href: "/listings?type=Apartment", photo: "323775" },
+  { name: "Townhouses", count: LISTINGS.filter((l) => l.type === "Townhouse").length, href: "/listings?type=Townhouse", photo: "164558" },
+  { name: "Land", count: LISTINGS.filter((l) => l.type === "Land").length, href: "/listings?type=Land", photo: "259280" },
+  { name: "Short stay", count: LISTINGS.filter((l) => l.status === "shortstay").length, href: "/listings?status=shortstay", photo: "1396122" },
 ];
 
 const GUIDE_PHOTOS: Record<string, string> = {
@@ -147,7 +148,7 @@ export default function Home() {
                 />
                 <p className="mt-3 text-[17px] font-bold">{a.name}</p>
                 <p className="text-sm text-muted">{a.role}</p>
-                <p className="mt-1 text-sm font-semibold text-gold-deep">{a.listings} listings</p>
+                <p className="mt-1 text-sm font-semibold text-gold-deep">{agentListings(a.id)} listings</p>
                 <p className="text-sm text-ink">{a.phone}</p>
               </Link>
             </Reveal>

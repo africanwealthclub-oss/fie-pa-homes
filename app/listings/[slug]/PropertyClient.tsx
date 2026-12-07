@@ -15,6 +15,7 @@ import {
   priceLabel,
   statusLabel,
 } from "@/lib/data";
+import { bboxAround, osmEmbedUrl } from "@/lib/map";
 
 export default function PropertyPage({ id }: { id: string }) {
   const listing = listingById(id);
@@ -137,20 +138,27 @@ export default function PropertyPage({ id }: { id: string }) {
 
           <Reveal className="mt-8">
             <h2 className="font-display text-xl">Location</h2>
-            <div className="relative mt-3 flex h-56 items-center justify-center overflow-hidden rounded-2xl bg-cream">
-              <div className="absolute inset-0 opacity-60" aria-hidden="true">
-                <div className="absolute left-0 right-0 top-1/3 h-3 bg-white" />
-                <div className="absolute left-0 right-0 top-2/3 h-2 bg-white" />
-                <div className="absolute bottom-0 left-1/4 top-0 w-3 bg-white" />
-                <div className="absolute bottom-0 left-3/5 top-0 w-2 bg-white" />
-              </div>
-              <p className="relative flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow">
-                <PinIcon /> {listing.area}, Accra · 5.6358° N, 0.1696° W
+            <div className="relative mt-3 h-72 overflow-hidden rounded-2xl border border-border">
+              <iframe
+                title={`Map showing the location of this home in ${listing.area}, Accra`}
+                src={osmEmbedUrl(bboxAround(listing.lat, listing.lng), {
+                  lat: listing.lat,
+                  lng: listing.lng,
+                })}
+                className="absolute inset-0 h-full w-full border-0"
+                loading="lazy"
+              />
+              <p className="absolute left-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold shadow">
+                <PinIcon /> {listing.area}, Accra · {Math.abs(listing.lat).toFixed(4)}° N,{" "}
+                {Math.abs(listing.lng).toFixed(4)}° W
+              </p>
+              <p className="absolute bottom-2 right-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] shadow">
+                © <a href="https://www.openstreetmap.org/copyright" className="underline">OpenStreetMap</a> contributors
               </p>
             </div>
             <p className="mt-2 text-sm text-muted">
-              Map is illustrative in this demo. The agent will share the exact location before
-              your viewing.
+              Approximate location — the agent will share the exact location before your
+              viewing.
             </p>
           </Reveal>
 

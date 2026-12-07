@@ -68,6 +68,19 @@ export function saveBooking(b: Booking): Booking[] {
   return all;
 }
 
+/** Overwrite the whole store — single source of truth for admin + customer. */
+export function saveBookings(all: Booking[]): Booking[] {
+  if (typeof window === "undefined") return all;
+  localStorage.setItem(KEY, JSON.stringify(all));
+  return all;
+}
+
+/** Flip one booking's status in the shared store and return the new list. */
+export function updateBookingStatus(ref: string, status: Booking["status"]): Booking[] {
+  const all = loadBookings().map((b) => (b.ref === ref ? { ...b, status } : b));
+  return saveBookings(all);
+}
+
 export function seedBookings(): Booking[] {
   return [
     {
