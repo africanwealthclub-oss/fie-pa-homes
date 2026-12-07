@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Fie Pa · Light */
+@theme static {
+  --color-brand: #0C3B2E;
+  --color-brand-dark: #082A20;
+  --color-gold: #C9A227;
+  --color-gold-soft: #E9C96F;
+  --color-gold-deep: #8A6D1B;
+  --color-ink: #14201B;
+  --color-muted: #5A6B62;
+  --color-paper: #FFFFFF;
+  --color-cream: #FAF7F1;
+  --color-border: #E7E1D6;
+  --color-field: #F1EDE4;
+  --color-success: #15803D;
+  --color-success-bg: #E7F2EA;
+  --color-warning-bg: #FBF3D9;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+}
+/* Fie Pa · Dark */
+[data-fie-pa="Dark"] {
+  --color-brand: #0C3B2E;
+  --color-brand-dark: #082A20;
+  --color-gold: #C9A227;
+  --color-gold-soft: #E9C96F;
+  --color-gold-deep: #8A6D1B;
+  --color-ink: #F1F3F5;
+  --color-muted: #9AA8A0;
+  --color-paper: #16181D;
+  --color-cream: #1C1F1C;
+  --color-border: #2A2E2A;
+  --color-field: #232823;
+  --color-success: #15803D;
+  --color-success-bg: #12261A;
+  --color-warning-bg: #2A2410;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+}

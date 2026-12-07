@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fie-pa-homes-dave-da3c.vercel.app/sitemap.xml
