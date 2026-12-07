@@ -152,9 +152,6 @@ export default function PropertyPage({ id }: { id: string }) {
                 <PinIcon /> {listing.area}, Accra · {Math.abs(listing.lat).toFixed(4)}° N,{" "}
                 {Math.abs(listing.lng).toFixed(4)}° W
               </p>
-              <p className="absolute bottom-2 right-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] shadow">
-                © <a href="https://www.openstreetmap.org/copyright" className="underline">OpenStreetMap</a> contributors
-              </p>
             </div>
             <p className="mt-2 text-sm text-muted">
               Approximate location — the agent will share the exact location before your

@@ -15,8 +15,8 @@ export function bboxAround(lat: number, lng: number, dLat = 0.007, dLng = 0.01):
 /** BBox covering all given points, with padding. */
 export function bboxCovering(
   points: { lat: number; lng: number }[],
-  padLat = 0.01,
-  padLng = 0.012
+  padLat = 0.015,
+  padLng = 0.02
 ): BBox {
   const lats = points.map((p) => p.lat);
   const lngs = points.map((p) => p.lng);

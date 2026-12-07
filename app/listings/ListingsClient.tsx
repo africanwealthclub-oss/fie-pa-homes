@@ -246,22 +246,27 @@ export default function ListingsClient() {
                 className="absolute inset-0 h-full w-full border-0"
                 loading="lazy"
               />
-              {results.slice(0, 8).map((l) => {
+              {Array.from(
+                new Map(
+                  results.slice(0, 8).map((l) => [l.area, l])
+                ).values()
+              ).map((l) => {
                 const pos = projectToPercent(l.lat, l.lng, mapBbox);
+                // Keep pills inside the map bounds (they are centred on the
+                // point, so clamp the anchor away from the edges).
+                const left = Math.min(92, Math.max(8, pos.left));
+                const top = Math.min(92, Math.max(8, pos.top));
                 return (
                   <a
                     key={l.id}
                     href={`/listings/${l.id}`}
                     className="absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-white shadow-lg hover:bg-brand-dark"
-                    style={{ left: `${pos.left}%`, top: `${pos.top}%` }}
+                    style={{ left: `${left}%`, top: `${top}%` }}
                   >
                     {l.area}
                   </a>
                 );
               })}
-              <p className="absolute bottom-2 right-2 z-10 rounded-full bg-white/90 px-2.5 py-1 text-[11px] shadow">
-                © <a href="https://www.openstreetmap.org/copyright" className="underline">OpenStreetMap</a> contributors
-              </p>
             </div>
           )}
 
